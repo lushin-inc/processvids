@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sales process clips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Set the theme before first paint. */
+try{var t=localStorage.getItem('spc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#F4F5F8; --sheet:#FFFFFF; --fg:#16183A; --muted:#5E6278; --faint:#9A9DB0;
+  --rule:#E3E5EC; --navy:#21245C; --accent:#00ADED; --hover:#EEF1F7; --done:#A9ACBC;
+  --r-s:4px; --r-m:8px;
+}
+[data-theme="dark"]{
+  --bg:#0E1030; --sheet:#15183F; --fg:#ECEEF6; --muted:#A3A7C2; --faint:#6C7095;
+  --rule:#262A57; --navy:#ECEEF6; --accent:#00ADED; --hover:#1C2050; --done:#5E6290;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:24px 20px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font:600 22px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0}
+.icon-btn{background:none;border:0;color:var(--muted);width:44px;height:44px;border-radius:var(--r-m);cursor:pointer;display:grid;place-items:center}
+.icon-btn:hover{background:var(--hover);color:var(--fg)}
+.icon-btn:focus-visible,button:focus-visible,.clip:focus-visible,.line:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon-btn svg{width:20px;height:20px}
+
+.stage{background:#000;border-radius:var(--r-m);overflow:hidden;aspect-ratio:16/9;position:relative}
+.stage > div,.stage iframe{position:absolute;inset:0;width:100%;height:100%}
+
+.now{background:var(--sheet);border-radius:var(--r-m);padding:22px 24px 18px;margin-top:12px}
+.now-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.now-part{font:600 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.now-title{font:600 20px/1.3 Inter,sans-serif;margin:6px 0 2px}
+.now-src{font-size:13px;color:var(--faint)}
+.controls{display:flex;gap:4px;flex-shrink:0}
+.play-all{font:600 14px/1 Inter,sans-serif;background:var(--navy);color:var(--sheet);border:0;border-radius:var(--r-m);height:44px;padding:0 18px;cursor:pointer;white-space:nowrap}
+[data-theme="dark"] .play-all{background:var(--accent);color:#0E1030}
+.play-all:hover{filter:brightness(1.12)}
+
+.outline{list-style:none;margin:18px 0 0;padding:0}
+.line{position:relative;display:block;padding:7px 10px 7px 16px;margin-left:-16px;border-radius:var(--r-s);cursor:pointer;color:var(--muted);transition:color .2s ease,background-color .2s ease}
+.line:hover{background:var(--hover)}
+.line::before{content:"";position:absolute;left:4px;top:10px;bottom:10px;width:3px;border-radius:2px;background:transparent;transition:background-color .2s ease}
+.line.on{color:var(--fg)}
+.line.on::before{background:var(--accent)}
+.line .main{font-weight:500}
+.line.on .main{font-weight:600}
+.line ul{margin:2px 0 0;padding-left:18px}
+.line li{font-size:15px;line-height:1.5;margin:1px 0}
+
+.list{margin-top:36px}
+.part{margin-top:28px}
+.part h2{font:700 17px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:0 0 6px;padding-left:12px}
+.clip{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:var(--r-m);cursor:pointer;color:var(--fg)}
+.clip:hover{background:var(--hover)}
+.clip .n{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--faint);text-align:right}
+.clip .t{font-weight:500;line-height:1.35}
+.clip .s{display:block;font-size:13px;color:var(--faint);font-weight:400;margin-top:2px}
+.clip .d{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.clip.active{background:var(--sheet)}
+.clip.active .n{color:var(--accent)}
+.clip.active .t{font-weight:600}
+.clip.done .t{color:var(--done);text-decoration:line-through;text-decoration-color:var(--rule)}
+.clip.done .n{color:var(--done)}
+.foot{margin-top:40px;padding-left:12px}
+.reset{background:none;border:0;color:var(--faint);font:400 13px Inter,sans-serif;cursor:pointer;padding:12px 0}
+.reset:hover{color:var(--fg)}
+.err{color:#fff;padding:24px;font-size:15px}
+
+@media (max-width:560px){
+  .wrap{padding:12px 12px 64px}
+  .now{padding:18px 16px 14px}
+  .now-top{flex-direction:column}
+  .now-title{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sales process clips</h1>
+    <button class="icon-btn" id="theme" aria-label="Switch light or dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <div class="stage"><div id="player"></div></div>
+
+  <section class="now" aria-live="polite">
+    <div class="now-top">
+      <div>
+        <div class="now-part" id="nowPart"></div>
+        <div class="now-title" id="nowTitle"></div>
+        <div class="now-src" id="nowSrc"></div>
+      </div>
+      <div class="controls">
+        <button class="play-all" id="playAll">Play all</button>
+      </div>
+    </div>
+    <ol class="outline" id="outline"></ol>
+  </section>
+
+  <section class="list" id="list"></section>
+  <div class="foot"><button class="reset" id="reset">Clear watched marks</button></div>
+</div>
+
+<script>
+/*
+  THE PLAYLIST. To add or change a clip, edit this array only.
+  id = YouTube video id. start / end = "m:ss" in that video.
+  Each outline line: [time, text] or [time, text, [sub-points]].
+*/
+const PARTS = [
+ { name: "What a sales process is", clips: [
+  { id:"rwu8IJdsVJc", start:"0:28", end:"2:13", src:"30 Minutes to President's Club",
+    title:"Stages are what the buyer agrees to, not meetings we hold",
+    outline:[
+     ["0:28","Activity is not achievement",["Had a meeting, showed a demo, gave pricing: not progress on its own"]],
+     ["0:54","Buyers move by crossing thresholds",["They agree a problem exists","They agree your fix solves it","They agree it's worth the price"]],
+     ["1:23","First thing he maps on any team: the 4 or 5 things the prospect must agree to",["No matter how many calls it takes"]],
+     ["1:39","Then build the call flow around them",["2-call close, 3-call close, 10-call close"]],
+     ["1:52","Know the order, and you can get two agreements in one call"]
+    ]},
+  { id:"Khy4gLa7beE", start:"3:03", end:"5:43", src:"30 Minutes to President's Club",
+    title:"What you need to get, not what you need to do. Never skip a stage, combine them.",
+    outline:[
+     ["3:03","Exit criteria = what you need to GET from the buyer",["Not: \"my next step is a demo\"","Instead: \"they agree we're the one\""]],
+     ["3:25","Many ways to get the same agreement",["Demo, case study, reference, trial"]],
+     ["3:55","Stops activity that isn't needed"],
+     ["4:07","Never skip a stage. You can combine them."],
+     ["4:37","Problem, solution and price can land in one good first call"],
+     ["5:02","Never at proposal without the problem agreed first"],
+     ["5:22","Every call: how do I get one step closer to the exit?"]
+    ]},
+  { id:"CUFut3Ksb-A", start:"21:30", end:"22:49", src:"Sandler, Alana Nicol",
+    title:"Sandler is a methodology, not a process",
+    outline:[
+     ["21:30","Sandler = methodology, not a process"],
+     ["21:39","Process = the steps a deal goes through",["Demo? Trial? Other decision makers? A board?","How long is the cycle?"]],
+     ["21:55","The methodology works inside any process"],
+     ["22:02","Same methodology, a 1-call sale or an 18-month sale"],
+     ["22:30","Start by defining how a deal should go",["What are the major steps to close it?"]]
+    ]},
+  { id:"-B3ZRrrZRN8", start:"0:36", end:"3:23", src:"IMPACT",
+    title:"Buyer's journey first, then stages, then the steps inside each stage",
+    outline:[
+     ["0:36","A process: repeatable steps from first contact to closed",["Not the pipeline in a CRM","Not what your best rep happens to do"]],
+     ["0:59","Without one",["Every rep sells differently","Forecasts are guesses","Coaching is hard"]],
+     ["1:10","Step 1: how your buyers actually decide",["How do they realize they have a problem?","What do they need before they trust us?","Who else is involved?"]],
+     ["1:47","Built on our activities instead of buyer commitment: it won't work"],
+     ["1:55","Step 2: each stage = a shift in buyer commitment",["Not: \"demo completed\"","Instead: \"problem clearly defined\""]],
+     ["2:16","Every stage: what must be true to enter, and to exit"],
+     ["2:37","Step 3: then the questions and steps inside each stage"],
+     ["2:52","Pricing is never a surprise at the end",["Decision makers early","Concerns early"]]
+    ]}
+ ]},
+ { name: "Where the stage lines go", clips: [
+  { id:"CUFut3Ksb-A", start:"30:43", end:"35:49", src:"Sandler, Alana Nicol",
+    title:"Prospect, qualified, closable: what has to be true at each",
+    outline:[
+     ["30:43","Exit criteria, stage by stage"],
+     ["30:58","Suspect: fits what we do"],
+     ["31:08","Prospect",["Pain confirmed, starting to dig","Who else they're considering","Up-front contract for the next meeting"]],
+     ["31:37","Qualified",["Competition known","Influencers and decision makers","Commitment to act, not just explore","Budget"]],
+     ["32:15","Miss any of these: not closable"],
+     ["32:35","Is it written down? Would every rep give the same answer?"],
+     ["33:22","Not written down = open to interpretation"],
+     ["33:59","Objective, not the rep's gut feel"],
+     ["34:35","Best criteria: the buyer took an action",["Did they ask for the proposal?","Did they respond to it?"]],
+     ["34:59","Run pipeline meetings and coaching to the criteria"],
+     ["35:36","Leaders own it, not just the sellers"]
+    ]},
+  { id:"47vILQS7DJU", start:"3:38", end:"5:06", src:"Back to Back, James Bissell",
+    title:"You think the deal is there. The buyer isn't.",
+    outline:[
+     ["3:38","Default stages don't match the buyer's journey",["And they aren't gated"]],
+     ["4:04","Whiteboard: rep marks his deal 80% of the way through"],
+     ["4:23","Two or three qualifying questions later: 15 to 20%"],
+     ["4:49","You're there. The buyer isn't."],
+     ["4:58","That's why deals slip: never forecast-ready"]
+    ]},
+  { id:"47vILQS7DJU", start:"24:20", end:"25:02", src:"Back to Back, James Bissell",
+    title:"Be clear, not clever",
+    outline:[
+     ["24:20","Be clear, not clever"],
+     ["24:30","One document:",["Stages aligned to the buyer","The steps in each stage","Exit criteria, with evidence"]],
+     ["24:50","Not micromanaging: \"do this and we win\""]
+    ]}
+ ]},
+ { name: "No quote until it's qualified", clips: [
+  { id:"5Ult-YSA-kQ", start:"6:31", end:"9:36", src:"Sandler, Ken Guest",
+    title:"A request for a quote isn't good news",
+    outline:[
+     ["6:31","Asked to quote: put the critical-thinking hat on"],
+     ["6:51","Happy ears: \"great, I get to quote\""],
+     ["7:10","First lens: what is the client's pain?",["The emotional reason they'd buy from me"]],
+     ["7:30","No pain: don't propose, ask questions"],
+     ["7:43","Half the time reps can't answer it",["Call the buyer before quoting"]],
+     ["8:06","\"Better service\" is the company line, not what the customer said"],
+     ["8:32","Negative reverse: \"I did a bad job understanding why you'd even buy from us\""],
+     ["8:58","Skip it and it comes down to price"],
+     ["9:18","Buyers take that call before the quote, even as a third bidder"]
+    ]},
+  { id:"MgHQQCDKpZU", start:"1:21", end:"2:40", src:"Sandler",
+    title:"No homework, no quote",
+    outline:[
+     ["1:21","Find the financial cost of the problem"],
+     ["1:41","Not worth it to them: both walk away, and that's fine"],
+     ["2:02","Won't bring data or do homework: stop working it"],
+     ["2:23","Who has the problem? They do."],
+     ["2:30","No homework, no quote. Simple, not easy."]
+    ]}
+ ]},
+ { name: "Start from their real deals", clips: [
+  { id:"tLB-WAN7PCA", start:"0:48", end:"2:43", src:"IMPACT",
+    title:"Look at recent wins and losses before changing anything",
+    outline:[
+     ["0:48","Observe before you change anything",["Pull 5 to 10 recent wins and losses"]],
+     ["1:00","Ask the reps",["What moved it forward?","What did the buyer say or do?","Where did it slow down, and why?"]],
+     ["1:18","Most processes aren't broken, just off in a couple of places"],
+     ["1:25","Deals move when the buyer makes progress, not when the rep does something"],
+     ["1:40","Name stages as buyer milestones",["Problem confirmed","Solution fit validated","Decision team in place"]],
+     ["1:50","Each stage answers: what must the buyer do or say to move forward?"],
+     ["2:05","Find where deals die",["After the first call?","Right after pricing?","After the proposal?"]],
+     ["2:31","Look through the buyer's eyes: where are we avoiding the hard conversation?"]
+    ]},
+  { id:"QvtNp80NOSc", start:"0:22", end:"1:10", src:"Transformative Sales Systems",
+    title:"\"We lost on price. We won on relationship.\"",
+    outline:[
+     ["0:22","\"Why did we lose?\" Price. \"Why did we win?\" Relationship."],
+     ["0:43","Now what? Cut prices? Tell everyone to build relationships?"],
+     ["1:03","What did the buyer actually tell us, and what are we assuming?"]
+    ]},
+  { id:"QvtNp80NOSc", start:"11:11", end:"13:39", src:"Transformative Sales Systems",
+    title:"Look past the price explanation",
+    outline:[
+     ["11:11","Three losses coded \"price\""],
+     ["11:25","Buyer 1: picked the higher price",["Clearer install plan"]],
+     ["11:40","Buyer 2: prices were close",["The other supplier could hit the delivery date"]],
+     ["11:50","Buyer 3: no answer"],
+     ["11:54","Evidence doesn't support cutting price"],
+     ["12:21","Study the wins the same way"],
+     ["13:05","Coaching problem, or an operating decision?",["Capacity and schedule belong to leadership"]]
+    ]},
+  { id:"oXhqmOs4hWs", start:"4:20", end:"5:26", src:"Sandler, John Rosso",
+    title:"If they told you why you lost, you were outsold",
+    outline:[
+     ["4:20","Told the reason the moment you were told you lost?"],
+     ["4:52","They didn't want you to win. You were outsold."],
+     ["5:00","If they wanted you, they'd have called with the concern first"],
+     ["5:14","Don't get stuck on the reason they gave"]
+    ]},
+  { id:"VKKTcN8in24", start:"4:22", end:"5:48", src:"Software Sales Formula",
+    title:"Same words, different definitions",
+    outline:[
+     ["4:22","Same words, different meanings"],
+     ["4:42","Ask four people what a word means: four answers"],
+     ["5:05","Ask: what happens in stage 2? What gets a deal out of it?"],
+     ["5:28","Most teams can't say, so there's no gate"]
+    ]},
+  { id:"XR5WHwWXeco", start:"19:48", end:"20:34", src:"Simply Scale, Doug Davidoff",
+    title:"The tool is rarely the problem",
+    outline:[
+     ["19:48","95 times out of 100 the CRM isn't the problem"],
+     ["19:58","It's a gap or a fuzzy spot in how the business sells"],
+     ["20:16","Get the process clear and the tool setup gets simple"]
+    ]}
+ ]},
+ { name: "Coaching with the stages", clips: [
+  { id:"KTMZcF25AFw", start:"0:00", end:"2:08", src:"Sandler, McDonell",
+    title:"You can't coach a number",
+    outline:[
+     ["0:00","Most pipeline reviews are status meetings"],
+     ["0:10","\"Where is it? 70%. Close date?\" Nobody got better."],
+     ["0:42","A number is an outcome. It already happened."],
+     ["0:55","Coach the decisions",["The questions they asked","The ones they skipped"]],
+     ["1:03","Ask: what did you learn on the last call that you didn't know before?"],
+     ["1:25","Real answer: new decision maker, budget shift, a reason it matters"],
+     ["1:35","\"They seem really interested\": that's the coaching moment"],
+     ["1:46","Rep learned nothing about how they sell: you ran a report"]
+    ]},
+  { id:"oXhqmOs4hWs", start:"5:34", end:"9:07", src:"Sandler, John Rosso",
+    title:"You're in control when they do the next step you recommended",
+    outline:[
+     ["5:34","How do you know you're in control of a sale?"],
+     ["6:15","You recommend a specific next step, and they follow through"],
+     ["6:35","\"Can I make a suggestion? You and I sit down with the CFO.\""],
+     ["7:01","They agree: in control. They hedge: you're not."],
+     ["7:20","Most next steps say \"follow up mid-October\""],
+     ["7:56","Will you allow weak next steps in the pipeline?"],
+     ["8:15","A real next step",["On the calendar","Agreed by both","The customer commits to something"]],
+     ["8:40","Stop asking \"how did the call go?\""],
+     ["9:00","Ask: \"How did it end? What's the next step?\""]
+    ]},
+  { id:"fNumkuSGTUU", start:"26:28", end:"28:17", src:"Weflow, Lauren Silvers",
+    title:"\"How do you know?\"",
+    outline:[
+     ["26:28","Customer-verifiable outcomes"],
+     ["26:54","Coach from the customer's evidence, not \"it feels good\""],
+     ["27:10","The manager asks: how do you know? What's the evidence?"],
+     ["27:25","So reps ask those questions on the call",["Who else is involved?","Who signs off?"]],
+     ["27:45","\"How do we know that's the person?\" Here's the evidence."]
+    ]}
+ ]}
+];
+
+/* ---------- no edits needed below ---------- */
+const sec = s => { const p = s.split(':').map(Number); return p.length === 3 ? p[0]*3600+p[1]*60+p[2] : p[0]*60+p[1]; };
+const fmt = n => { n = Math.max(0, Math.round(n)); return Math.floor(n/60) + ':' + String(n%60).padStart(2,'0'); };
+const CLIPS = [];
+PARTS.forEach((p, pi) => p.clips.forEach(c => {
+  CLIPS.push(Object.assign({}, c, { part:p.name, pi, s:sec(c.start), e:sec(c.end),
+    lines: c.outline.map(l => ({ t:sec(l[0]), text:l[1], sub:l[2] || [] })) }));
+}));
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let done = new Set(store.get('spc-done', []));
+let cur = Math.min(store.get('spc-cur', 0), CLIPS.length - 1);
+let player = null, ready = false, endedFor = -1;
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+function buildList(){
+  const list = $('list'); list.innerHTML = '';
+  let i = 0;
+  PARTS.forEach(p => {
+    const part = el('div', 'part');
+    part.appendChild(el('h2', null, p.name));
+    p.clips.forEach(() => {
+      const c = CLIPS[i], idx = i;
+      const row = el('div', 'clip'); row.tabIndex = 0; row.setAttribute('role','button'); row.dataset.i = idx;
+      row.appendChild(el('span', 'n', String(idx + 1)));
+      const t = el('span', 't', c.title); t.appendChild(el('span', 's', c.src)); row.appendChild(t);
+      row.appendChild(el('span', 'd', fmt(c.e - c.s)));
+      row.addEventListener('click', () => play(idx));
+      row.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); play(idx); } });
+      part.appendChild(row); i++;
+    });
+    list.appendChild(part);
+  });
+}
+
+function paintList(){
+  document.querySelectorAll('.clip').forEach(r => {
+    const i = +r.dataset.i;
+    r.classList.toggle('active', i === cur);
+    r.classList.toggle('done', done.has(i) && i !== cur);
+  });
+}
+
+function showNow(){
+  const c = CLIPS[cur];
+  $('nowPart').textContent = c.part;
+  $('nowTitle').textContent = c.title;
+  $('nowSrc').textContent = c.src;
+  const ol = $('outline'); ol.innerHTML = '';
+  c.lines.forEach((l, li) => {
+    const item = el('li', 'line'); item.tabIndex = 0; item.dataset.li = li;
+    item.appendChild(el('div', 'main', l.text));
+    if (l.sub.length){ const ul = el('ul'); l.sub.forEach(s => ul.appendChild(el('li', null, s))); item.appendChild(ul); }
+    const seek = () => { if (ready){ player.seekTo(Math.max(l.t, c.s), true); player.playVideo(); } };
+    item.addEventListener('click', seek);
+    item.addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); seek(); } });
+    ol.appendChild(item);
+  });
+  paintList();
+}
+
+function markLine(t){
+  const c = CLIPS[cur]; let on = -1;
+  c.lines.forEach((l, i) => { if (t + 0.4 >= l.t) on = i; });
+  document.querySelectorAll('#outline .line').forEach((n, i) => {
+    n.classList.toggle('on', i === on);
+  });
+}
+
+function play(i, autoplay = true){
+  cur = i; endedFor = -1; store.set('spc-cur', cur);
+  showNow(); markLine(-1);
+  if (!ready) return;
+  const c = CLIPS[cur], args = { videoId:c.id, startSeconds:c.s, endSeconds:c.e };
+  autoplay ? player.loadVideoById(args) : player.cueVideoById(args);
+}
+
+function finish(){
+  if (endedFor === cur) return;
+  endedFor = cur;
+  done.add(cur); store.set('spc-done', [...done]);
+  if (cur < CLIPS.length - 1) play(cur + 1);
+  else { paintList(); }
+}
+
+function onYouTubeIframeAPIReady(){
+  const c = CLIPS[cur];
+  player = new YT.Player('player', {
+    videoId: c.id,
+    playerVars: { start:c.s, end:c.e, rel:0, playsinline:1, modestbranding:1 },
+    events: {
+      onReady: () => { ready = true; },
+      onStateChange: ev => { if (ev.data === YT.PlayerState.ENDED) finish(); }
+    }
+  });
+  setInterval(() => {
+    if (!ready || !player.getCurrentTime) return;
+    const t = player.getCurrentTime(), c = CLIPS[cur];
+    markLine(t);
+    if (player.getPlayerState() === YT.PlayerState.PLAYING && t >= c.e + 0.6) finish();
+  }, 250);
+}
+window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+
+$('playAll').addEventListener('click', () => play(0));
+$('reset').addEventListener('click', () => { done = new Set(); store.set('spc-done', []); paintList(); });
+$('theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  const next = (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next; try { localStorage.setItem('spc-theme', next); } catch(e){}
+});
+if (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+
+buildList(); showNow();
+
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+tag.onerror = () => { $('player').innerHTML = '<div class="err">The videos did not load. Check the internet connection and reload.</div>'; };
+document.head.appendChild(tag);
+</script>
+</body>
+</html>
